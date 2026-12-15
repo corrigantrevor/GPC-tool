@@ -2,12 +2,14 @@
 # Times are minutes. Run with:  python -m gpc_tool raw_folder -o out -c example_config.toml
 
 [processing]
-# Time standardization: shift each run so the negative system (solvent) peak lands at marker_target.
-align = "marker"              # "marker" or "none" (common time grid only, no shift)
+# Time standardization: move each run so the negative system (solvent) peak lands at marker_target.
+# "scale" stretches the time axis by marker_target / peak time (flow-rate correction; the lab PEG curve
+# was built this way), "shift" adds a constant offset, "none" uses the common time grid only.
+align = "scale"
 marker_window = [33.0, 37.5]  # where to look for the system peak
 marker_polarity = "negative"  # the system peak on this column is a dip
 marker_target = 35.0          # aligned time for that peak; keep equal to the calibration's marker_time
-max_shift = 1.0               # larger shifts are refused and flagged
+max_shift = 1.0               # runs whose system peak is further than this from target are not aligned
 
 # Shared output grid
 window = [10.0, 40.0]

@@ -61,9 +61,8 @@ def main(argv=None):
         cal = None
         if a.calibration:
             cal = Calibration.from_file(a.calibration)
-            if s.align == "marker" and cal.marker_time is not None and abs(cal.marker_time - s.marker_target) > 1e-6:
-                warnings.warn(f"calibration marker_time {cal.marker_time} differs from marker_target "
-                              f"{s.marker_target}: molar masses would be offset")
+            for msg in cal.mismatch(s):
+                warnings.warn(msg)
             print(f"Calibration: {cal.name} | {cal.n_standards} standards, R2 {cal.r2:.5f}, "
                   f"RMS error {cal.rms_error_pct:.1f}% | valid {cal.t_range[0]:.2f}-{cal.t_range[1]:.2f} min"
                   if cal.n_standards else f"Calibration: {cal.name}")

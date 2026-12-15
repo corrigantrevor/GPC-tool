@@ -82,7 +82,10 @@ with st.sidebar:
 
     with st.expander("Time alignment"):
         align = st.toggle("Align on the system peak", value=True,
-                          help="Shifts each run so the negative solvent peak near 35 min sits at the target time.")
+                          help="Moves each run so the negative solvent peak near 35 min sits at the target time.")
+        align_mode = st.radio("How", ["scale", "shift"], horizontal=True,
+                              help="scale: stretch the time axis by target/peak time (flow-rate correction, "
+                                   "matches the lab PEG curve). shift: add a constant offset.")
         marker_window = pair("Look for it", d.marker_window, "mw")
         marker_target = st.number_input("Target time (min)", 0.0, 60.0, d.marker_target, 0.01)
         polarity = st.selectbox("System peak direction", ["negative", "positive"])
@@ -103,7 +106,7 @@ if not uploads:
     st.info("Add one or more raw exports in the sidebar to start.")
     st.stop()
 
-settings = Settings(align="marker" if align else "none", marker_window=marker_window,
+settings = Settings(align=align_mode if align else "none", marker_window=marker_window,
                     marker_polarity=polarity, marker_target=marker_target,
                     baseline=baseline, baseline_pre=pre, baseline_post=post,
                     normalize=normalize, peak_window=peak_window, mw_limits=mw_limits,
@@ -163,10 +166,9 @@ with warnings.catch_warnings(record=True) as caught:
             cal = Calibration.from_file(p)
     except Exception as e:  # noqa: BLE001
         st.error(f"Could not read the calibration: {e}")
-    if cal is not None and settings.align == "marker" and cal.marker_time is not None \
-            and abs(cal.marker_time - settings.marker_target) > 1e-6:
-        warnings.warn(f"The calibration expects the system peak at {cal.marker_time} min but runs are aligned to "
-                      f"{settings.marker_target} min, so molar masses are offset.")
+    if cal is not None:
+        for msg in cal.mismatch(settings):
+            warnings.warn(msg)
     tables = build_tables(results, settings, cal)
 
 colors = dict(zip(names["label"], names["color"]))
@@ -183,7 +185,7 @@ with left:
 
 with right:
     summ = tables["summary"]
-    show = {"label": "Run", "time_shift_min": "Shift (min)", "peak_time_min": "Peak (min)",
+    show = {"label": "Run", "time_shift_min": "System peak moved (min)", "peak_time_min": "Peak (min)",
             "signal_to_noise": "S/N"}
     if cal is not None:
         summ = summ.assign(Mn_kDa=summ["Mn_g_mol"] / 1e3, Mw_kDa=summ["Mw_g_mol"] / 1e3,

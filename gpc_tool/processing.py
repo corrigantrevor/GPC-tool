@@ -3,9 +3,12 @@
 Pipeline for each run (all times in minutes):
 
 1. Time alignment: find the solvent/system marker peak (by default the negative
-   dRI peak near total permeation, ~35 min on this column) and shift the whole
-   run so that marker lands on ``marker_target``. This takes out small
-   flow-rate / injection-timing drift between shoots.
+   dRI peak near total permeation, ~35 min on this column) and move it onto
+   ``marker_target``. ``scale`` (default) stretches the time axis by
+   target/marker, which is the flow-rate correction: a 1% slower pump makes
+   every peak 1% later, not a fixed number of minutes later. ``shift`` adds a
+   constant offset instead. The PEG standards runs fit best when scaled
+   (see tools/check_peg_standards.py).
 2. Resample onto one shared time grid (``window`` and ``step``), so every run has
    identical time points and can sit side by side in one table.
 3. Baseline: fit a straight line through two flat regions (before the polymer
@@ -27,11 +30,11 @@ from .io import Run
 @dataclass
 class Settings:
     # time standardization
-    align: str = "marker"                  # "marker" | "none"
+    align: str = "scale"                   # "scale" | "shift" | "none" ("marker" = "shift")
     marker_window: tuple = (33.0, 37.5)    # where to look for the system peak
     marker_polarity: str = "negative"      # "negative" (dip) | "positive"
     marker_target: float = 35.0            # aligned time of the marker (min)
-    max_shift: float = 1.0                 # refuse shifts larger than this (min)
+    max_shift: float = 1.0                 # refuse runs whose marker is further than this from target (min)
     window: tuple = (10.0, 40.0)           # output time range (min)
     step: float = 0.008772                 # output grid spacing (min); native ASTRA step
     # baseline
@@ -106,8 +109,8 @@ def process_run(run: Run, s: Settings) -> Result:
     info: dict = {"label": run.name, "file": run.path.name}
 
     # 1. time alignment
-    shift = 0.0
-    if s.align == "marker":
+    shift, scale = 0.0, 1.0
+    if s.align in ("scale", "shift", "marker"):
         t_m, prom = find_marker(t, y, s)
         info["marker_time_raw"] = t_m
         info["marker_prominence"] = prom
@@ -116,13 +119,17 @@ def process_run(run: Run, s: Settings) -> Result:
         elif abs(s.marker_target - t_m) > s.max_shift:
             warnings.warn(f"{run.name}: marker at {t_m:.3f} min needs a {s.marker_target - t_m:+.3f} min "
                           f"shift (> max_shift {s.max_shift}); not shifted")
+        elif s.align == "scale":
+            scale = s.marker_target / t_m
         else:
             shift = s.marker_target - t_m
-    info["time_shift_min"] = shift
+    info["time_scale"] = scale
+    # movement of the system peak itself; with scale, earlier peaks move proportionally less
+    info["time_shift_min"] = (s.marker_target - t_m) if (scale != 1.0 or shift != 0.0) else 0.0
 
     # 2. common grid
     grid = np.arange(s.window[0], s.window[1] + s.step / 2, s.step)
-    ta = t + shift
+    ta = t * scale + shift
     if grid[0] < ta[0] - s.step or grid[-1] > ta[-1] + s.step:
         warnings.warn(f"{run.name}: output window {s.window} runs past the data; padded with NaN")
     # points within one step of the data ends are held at the end value; beyond that, NaN

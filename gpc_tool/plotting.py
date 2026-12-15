@@ -52,15 +52,18 @@ def qc(results, path, settings):
     n = len(results)
     fig, axes = plt.subplots(n, 1, figsize=(10, 2.4 * n), squeeze=False)
     for ax, r in zip(axes[:, 0], results):
-        ax.plot(r.time, r.raw, color="#0072B2", lw=1, label="raw dRI (shifted)")
+        ax.plot(r.time, r.raw, color="#0072B2", lw=1, label="raw dRI (aligned)")
         ax.plot(r.time, r.baseline, color="#D55E00", lw=1, ls="--", label="baseline")
         for w in (settings.baseline_pre, settings.baseline_post):
             ax.axvspan(*w, color="#009E73", alpha=0.12, lw=0)
         ax.axvspan(*settings.peak_window, color="#999999", alpha=0.06, lw=0)
-        if settings.align == "marker":
+        if settings.align != "none":
             ax.axvline(settings.marker_target, color="#CC79A7", lw=1, ls=":")
         shift = r.info.get("time_shift_min", 0.0)
-        ax.set_title(f"{r.run.name}   shift {shift:+.3f} min   peak {r.info['peak_time_min']:.2f} min   "
+        scale = r.info.get("time_scale", 1.0)
+        move = (f"system peak {shift:+.3f} min (time x{scale:.4f})" if scale != 1.0
+                else f"shift {shift:+.3f} min")
+        ax.set_title(f"{r.run.name}   {move}   peak {r.info['peak_time_min']:.2f} min   "
                      f"S/N {r.info['signal_to_noise']:.0f}", loc="left", fontsize=11)
         ax.set_ylabel("dRI (RIU)", fontsize=10)
         lo, hi = np.nanpercentile(r.raw, 1), np.nanmax(r.raw)

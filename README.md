@@ -1,4 +1,4 @@
-# GPC tool
+# gpc_tool
 
 Cleans, time-aligns and normalizes raw GPC dRI exports (ASTRA "differential refractive index data:" CSVs)
 so runs on the same column, solvent and flow rate can be overlaid and compared across shoots.
@@ -29,9 +29,12 @@ The lab PEG/PEO calibration is built in; a different curve can be uploaded as a 
 
 1. **Reads** the RI section of the export (the Auto-inject section is ignored). Plain two-column CSVs also work.
 2. **Time standardization.** Finds the negative system (solvent) peak near 35 min, fits its minimum to
-   sub-sample precision, and shifts the run so that peak sits at exactly 35.00 min. This removes
-   flow-rate and injection-timing drift between shoots. `align = "none"` skips the shift.
-   Shifts over 1 min are refused and flagged.
+   sub-sample precision, and stretches the run's time axis by 35.00 / (peak time) so that peak sits at
+   exactly 35.00 min (`align = "scale"`, the default). A small flow-rate drift moves every peak by the same
+   fraction, so scaling corrects it; on the six PEG standards runs it cut the calibration error from 6.5% to
+   5.3% and brought the two 18,600 Da standards (different kits, different days) to within 0.02 min.
+   `align = "shift"` adds a constant offset instead, and `align = "none"` skips alignment.
+   Runs whose system peak is more than 1 min from 35 are left unaligned and flagged.
 3. **Common grid.** Every run is resampled onto the same time points (10 to 40 min, native 0.008772 min step),
    so all runs line up row for row.
 4. **Baseline.** Straight line through two flat regions, 11.5–14 min and 37.5–40 min, then subtracted.
@@ -60,7 +63,7 @@ labels CSV (`labels_template.csv`, columns file, label, color, linestyle; linest
 ## Calibration
 
 `peg_calibration_0p4mLmin.json` holds the lab's PEG/PEO curve (21 PSS standards, 0.232–478 kDa, 4th-order fit
-vs retention time at 0.4 mL/min, R² 0.99915, RMS error 6.4%). Use it with:
+vs scale-aligned retention time at 0.4 mL/min, R² 0.99945, RMS error 5.3%). Use it with:
 
 ```bash
 python -m gpc_tool raw_folder -o out --calibration peg_calibration_0p4mLmin.json
@@ -75,10 +78,20 @@ To build a new curve:
 `calibration_template.json` takes either fitted coefficients (log10 M = a0 + a1·t + a2·t² + a3·t³) or a table
 of standard peak times and Mp values, which the tool fits (order 3 by default) and reports R².
 The curve's times must be on the same aligned axis: set `marker_time` to where the system peak sat when the
-standards were shot (or 35.0 if the standards were processed through this tool). Molar masses outside the
+standards were shot (or 35.0 if the standards were processed through this tool), and `alignment` to
+`"scale"` or `"shift"` to match. The tool warns when the calibration and the settings disagree.
+
+The lab curve (`peg_calibration_0p4mLmin.json`) comes from the six raw ReadyCal standards runs in
+`peg_standards_raw/`: each apex is measured in its own run and scaled by that run's system peak, and Mp, Mw
+and Mn are from the kit certificates (lots peokitr1-08 and pegkitr1sa-07). 21 standards, 4th order,
+R² 0.99945, RMS error 5.3%, valid 15.75–28.59 min. The 1,010,000 Da black-cap standard is not resolved from
+the exclusion region and is left out. `python tools/check_peg_standards.py peg_standards_raw` rebuilds the
+comparison. Molar masses outside the
 standards' time range are flagged as extrapolated.
 
 ## Tools
 
 - `tools/jrp_to_csv.py` pulls the data table out of a JMP `.jrp` (reads values only, runs nothing).
 - `tools/compare_reference.py` checks tool output against a hand-normalized JMP set.
+- `tools/check_peg_standards.py` measures the standards' apex and system-peak times in raw standards runs and
+  compares raw, shifted and scaled calibration fits.

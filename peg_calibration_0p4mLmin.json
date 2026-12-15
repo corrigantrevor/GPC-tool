@@ -1,145 +1,262 @@
 {
- "_comment": "PEG/PEO conventional calibration from PEG_PEO_GPC_calibration.xlsx (Calibration sheet). Coefficients are the workbook's fit vs retention time; the standards give the valid range and fit statistics.",
+ "_comment": "PEG/PEO conventional calibration measured from the six raw ReadyCal standards runs (Dec 2026). Each standard's apex time is taken from its raw ASTRA export and put on the aligned axis by scaling with that run's system peak: time = time_raw x 35.0 / system_peak_raw, the same alignment the tool applies to samples. Mp, Mw and Mn are from the kit certificates. The 1,010,000 Da black-cap standard is not resolved (it elutes with the 118,000 Da peak near exclusion) and is left out. Reproduce with tools/check_peg_standards.py.",
  "type": "standards",
- "name": "PEG/PEO, 21 standards, 4th order, 0.4 mL/min (T. Corrigan, Nov-Dec 2026)",
+ "name": "PEG/PEO, 21 standards, 4th order, 0.4 mL/min, scale-aligned (T. Corrigan, Dec 2026)",
  "order": 4,
  "flow_rate_mL_min": 0.4,
  "marker_time": 35.0,
- "_marker_note": "System-peak time in the standards runs is not in the workbook (vial tabs stop at ~8.7 min). 35.0 assumes the standards' system dip sat at 35.0 min like current runs (35.01-35.02). Replace with the measured value.",
+ "alignment": "scale",
  "coefficients": [
+  -23.885058041778965,
+  6.236544360441524,
+  -0.47072024868487516,
+  0.01520601164134895,
+  -0.00018358029466876866
+ ],
+ "_coefficient_order": "ascending powers of aligned retention time t (min): log10 Mp = c0 + c1 t + c2 t^2 + c3 t^3 + c4 t^4",
+ "kits": {
+  "PEO/PEG (lot peokitr1-08)": "black, blue, yellow caps",
+  "PEG (lot pegkitr1sa-07)": "green, red, white caps"
+ },
+ "previous_workbook_coefficients": [
   -16.9084837245348,
   4.88849251542685,
   -0.373997460618993,
   0.012157530709615,
   -0.000147936138065622
  ],
- "_coefficient_order": "ascending powers of retention time t (min): log10 Mp = c0 + c1 t + c2 t^2 + c3 t^3 + c4 t^4",
+ "_previous_note": "Coefficients from PEG_PEO_GPC_calibration.xlsx, fitted on raw (unaligned) apex times whose system peaks sat at 34.94-35.24 min.",
  "standards": [
   {
    "cap": "Blue",
    "kit": "PEO/PEG (lot peokitr1-08)",
-   "time": 15.8498,
-   "Mp": 478000.0
+   "lot": "peo8036n",
+   "Mp": 478000.0,
+   "Mw": 496000,
+   "Mn": 339000,
+   "time": 15.7505,
+   "time_raw": 15.783,
+   "system_peak_raw": 35.0722
   },
   {
    "cap": "Yellow",
    "kit": "PEO/PEG (lot peokitr1-08)",
-   "time": 17.5167,
-   "Mp": 263000.0
+   "lot": "peo4050n",
+   "Mp": 263000.0,
+   "Mw": 271000,
+   "Mn": 208000,
+   "time": 17.3708,
+   "time_raw": 17.4915,
+   "system_peak_raw": 35.2432
   },
   {
    "cap": "Black",
    "kit": "PEO/PEG (lot peokitr1-08)",
-   "time": 18.8718,
-   "Mp": 118000.0
+   "lot": "peo6032",
+   "Mp": 118000.0,
+   "Mw": 118000,
+   "Mn": 98200,
+   "time": 18.8413,
+   "time_raw": 18.809,
+   "system_peak_raw": 34.94
   },
   {
    "cap": "Green",
    "kit": "PEG (lot pegkitr1sa-07)",
-   "time": 20.8464,
-   "Mp": 44000.0
+   "lot": "peg121015",
+   "Mp": 44000.0,
+   "Mw": 41300,
+   "Mn": 31700,
+   "time": 20.7571,
+   "time_raw": 20.8445,
+   "system_peak_raw": 35.1474
   },
   {
    "cap": "Blue",
    "kit": "PEO/PEG (lot peokitr1-08)",
-   "time": 20.9278,
-   "Mp": 44700.0
+   "lot": "peg400-2",
+   "Mp": 44700.0,
+   "Mw": 42700,
+   "Mn": 34000,
+   "time": 20.8808,
+   "time_raw": 20.9239,
+   "system_peak_raw": 35.0722
   },
   {
    "cap": "Red",
    "kit": "PEG (lot pegkitr1sa-07)",
-   "time": 22.169,
-   "Mp": 25300.0
-  },
-  {
-   "cap": "White",
-   "kit": "PEG (lot pegkitr1sa-07)",
-   "time": 22.7462,
-   "Mp": 18600.0
+   "lot": "peg030817",
+   "Mp": 25300.0,
+   "Mw": 23600,
+   "Mn": 19900,
+   "time": 22.0153,
+   "time_raw": 22.1648,
+   "system_peak_raw": 35.2377
   },
   {
    "cap": "Yellow",
    "kit": "PEO/PEG (lot peokitr1-08)",
-   "time": 22.8476,
-   "Mp": 18600.0
-  },
-  {
-   "cap": "Green",
-   "kit": "PEG (lot pegkitr1sa-07)",
-   "time": 23.515,
-   "Mp": 11400.0
-  },
-  {
-   "cap": "Black",
-   "kit": "PEO/PEG (lot peokitr1-08)",
-   "time": 24.5794,
-   "Mp": 6690.0
-  },
-  {
-   "cap": "Red",
-   "kit": "PEG (lot pegkitr1sa-07)",
-   "time": 24.8719,
-   "Mp": 5800.0
+   "lot": "peg160-2",
+   "Mp": 18600.0,
+   "Mw": 17900,
+   "Mn": 14900,
+   "time": 22.6862,
+   "time_raw": 22.8439,
+   "system_peak_raw": 35.2432
   },
   {
    "cap": "White",
    "kit": "PEG (lot pegkitr1sa-07)",
-   "time": 25.4427,
-   "Mp": 4110.0
+   "lot": "peg160-2",
+   "Mp": 18600.0,
+   "Mw": 17900,
+   "Mn": 14900,
+   "time": 22.7043,
+   "time_raw": 22.7443,
+   "system_peak_raw": 35.0617
   },
   {
    "cap": "Green",
    "kit": "PEG (lot pegkitr1sa-07)",
-   "time": 25.6883,
-   "Mp": 3450.0
+   "lot": "peg010416",
+   "Mp": 11400.0,
+   "Mw": 11100,
+   "Mn": 10100,
+   "time": 23.4144,
+   "time_raw": 23.5131,
+   "system_peak_raw": 35.1474
+  },
+  {
+   "cap": "Black",
+   "kit": "PEO/PEG (lot peokitr1-08)",
+   "lot": "peg60-3",
+   "Mp": 6690.0,
+   "Mw": 6550,
+   "Mn": 6170,
+   "time": 24.6167,
+   "time_raw": 24.5745,
+   "system_peak_raw": 34.94
+  },
+  {
+   "cap": "Red",
+   "kit": "PEG (lot pegkitr1sa-07)",
+   "lot": "peg101015",
+   "Mp": 5800.0,
+   "Mw": 5890,
+   "Mn": 5590,
+   "time": 24.7032,
+   "time_raw": 24.8709,
+   "system_peak_raw": 35.2377
+  },
+  {
+   "cap": "White",
+   "kit": "PEG (lot pegkitr1sa-07)",
+   "lot": "peg40-3",
+   "Mp": 4110.0,
+   "Mw": 4080,
+   "Mn": 3760,
+   "time": 25.3966,
+   "time_raw": 25.4413,
+   "system_peak_raw": 35.0617
+  },
+  {
+   "cap": "Green",
+   "kit": "PEG (lot pegkitr1sa-07)",
+   "lot": "peg040416",
+   "Mp": 3450.0,
+   "Mw": 3450,
+   "Mn": 3340,
+   "time": 25.5793,
+   "time_raw": 25.687,
+   "system_peak_raw": 35.1474
   },
   {
    "cap": "Blue",
    "kit": "PEO/PEG (lot peokitr1-08)",
-   "time": 26.5292,
-   "Mp": 1960.0
+   "lot": "peg20-3",
+   "Mp": 1960.0,
+   "Mw": 2010,
+   "Mn": 1840,
+   "time": 26.4729,
+   "time_raw": 26.5275,
+   "system_peak_raw": 35.0722
   },
   {
    "cap": "Red",
    "kit": "PEG (lot pegkitr1sa-07)",
-   "time": 26.9849,
-   "Mp": 1530.0
+   "lot": "peg081015",
+   "Mp": 1530.0,
+   "Mw": 1530,
+   "Mn": 1480,
+   "time": 26.8,
+   "time_raw": 26.982,
+   "system_peak_raw": 35.2377
   },
   {
    "cap": "White",
    "kit": "PEG (lot pegkitr1sa-07)",
-   "time": 27.2568,
-   "Mp": 1030.0
-  },
-  {
-   "cap": "Black",
-   "kit": "PEO/PEG (lot peokitr1-08)",
-   "time": 27.6881,
-   "Mp": 628.0
+   "lot": "peg231113",
+   "Mp": 1030.0,
+   "Mw": 1020,
+   "Mn": 978,
+   "time": 27.2065,
+   "time_raw": 27.2544,
+   "system_peak_raw": 35.0617
   },
   {
    "cap": "Green",
    "kit": "PEG (lot pegkitr1sa-07)",
-   "time": 27.7264,
-   "Mp": 599.0
+   "lot": "peg06-4",
+   "Mp": 599.0,
+   "Mw": 601,
+   "Mn": 560,
+   "time": 27.6092,
+   "time_raw": 27.7255,
+   "system_peak_raw": 35.1474
+  },
+  {
+   "cap": "Black",
+   "kit": "PEO/PEG (lot peokitr1-08)",
+   "lot": "peg06-3",
+   "Mp": 628.0,
+   "Mw": 636,
+   "Mn": 547,
+   "time": 27.7316,
+   "time_raw": 27.6841,
+   "system_peak_raw": 34.94
   },
   {
    "cap": "Red",
    "kit": "PEG (lot pegkitr1sa-07)",
-   "time": 28.428,
-   "Mp": 329.0
-  },
-  {
-   "cap": "White",
-   "kit": "PEG (lot pegkitr1sa-07)",
-   "time": 28.6451,
-   "Mp": 238.0
+   "lot": "peg03-2",
+   "Mp": 329.0,
+   "Mw": 330,
+   "Mn": 269,
+   "time": 28.2379,
+   "time_raw": 28.4296,
+   "system_peak_raw": 35.2377
   },
   {
    "cap": "Yellow",
    "kit": "PEO/PEG (lot peokitr1-08)",
-   "time": 28.773,
-   "Mp": 232.0
+   "lot": "pegp5-3",
+   "Mp": 232.0,
+   "Mw": 232,
+   "Mn": 232,
+   "time": 28.5704,
+   "time_raw": 28.769,
+   "system_peak_raw": 35.2432
+  },
+  {
+   "cap": "White",
+   "kit": "PEG (lot pegkitr1sa-07)",
+   "lot": "peg160317",
+   "Mp": 238.0,
+   "Mw": 238,
+   "Mn": 238,
+   "time": 28.5945,
+   "time_raw": 28.6449,
+   "system_peak_raw": 35.0617
   }
  ]
 }

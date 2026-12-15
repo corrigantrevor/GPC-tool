@@ -12,9 +12,10 @@ Calibration file (JSON), either form:
    "standards": [{"time": 18.87, "Mp": 118000}, ...],
    "coefficients": [...]}      # optional: use these instead of refitting
 
-Times are on the aligned axis, so the curve must use the same marker_time as the
-processing settings (the tool checks this). If the standards were never aligned,
-set marker_time to the system-peak time seen in the standards run.
+Times are on the aligned axis, so the curve must use the same marker_time and
+"alignment" ("scale" or "shift") as the processing settings (the tool checks
+this). If the standards were never aligned, set marker_time to the system-peak
+time seen in the standards run.
 """
 from __future__ import annotations
 
@@ -36,6 +37,7 @@ class Calibration:
     flow_rate: float | None = None      # mL/min, to report elution volume
     n_standards: int = 0
     rms_error_pct: float | None = None
+    alignment: str | None = None        # how the standards' times were aligned: "scale" | "shift" | None
 
     @classmethod
     def from_file(cls, path) -> "Calibration":
@@ -68,7 +70,21 @@ class Calibration:
         else:
             rng = tuple(d["valid_range_min"]) if d.get("valid_range_min") else None
         return cls(c, rng, d.get("marker_time"), d.get("name", "calibration"), r2,
-                   d.get("flow_rate_mL_min"), len(std), rms)
+                   d.get("flow_rate_mL_min"), len(std), rms, d.get("alignment"))
+
+    def mismatch(self, settings) -> list[str]:
+        """Reasons the processing settings put runs on a different time axis than the curve."""
+        out = []
+        mode = {"marker": "shift"}.get(settings.align, settings.align)
+        if mode == "none":
+            return out
+        if self.marker_time is not None and abs(self.marker_time - settings.marker_target) > 1e-6:
+            out.append(f"calibration marker_time {self.marker_time} differs from marker_target "
+                       f"{settings.marker_target}: molar masses are offset")
+        if self.alignment and self.alignment != mode:
+            out.append(f"calibration standards were aligned by '{self.alignment}' but runs are aligned by "
+                       f"'{mode}': molar masses are slightly offset")
+        return out
 
     def log_m(self, t):
         return np.polynomial.polynomial.polyval(np.asarray(t, float), self.coefficients)
