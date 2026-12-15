@@ -1,0 +1,145 @@
+{
+ "_comment": "PEG/PEO conventional calibration from PEG_PEO_GPC_calibration.xlsx (Calibration sheet). Coefficients are the workbook's fit vs retention time; the standards give the valid range and fit statistics.",
+ "type": "standards",
+ "name": "PEG/PEO, 21 standards, 4th order, 0.4 mL/min (T. Corrigan, Nov-Dec 2026)",
+ "order": 4,
+ "flow_rate_mL_min": 0.4,
+ "marker_time": 35.0,
+ "_marker_note": "System-peak time in the standards runs is not in the workbook (vial tabs stop at ~8.7 min). 35.0 assumes the standards' system dip sat at 35.0 min like current runs (35.01-35.02). Replace with the measured value.",
+ "coefficients": [
+  -16.9084837245348,
+  4.88849251542685,
+  -0.373997460618993,
+  0.012157530709615,
+  -0.000147936138065622
+ ],
+ "_coefficient_order": "ascending powers of retention time t (min): log10 Mp = c0 + c1 t + c2 t^2 + c3 t^3 + c4 t^4",
+ "standards": [
+  {
+   "cap": "Blue",
+   "kit": "PEO/PEG (lot peokitr1-08)",
+   "time": 15.8498,
+   "Mp": 478000.0
+  },
+  {
+   "cap": "Yellow",
+   "kit": "PEO/PEG (lot peokitr1-08)",
+   "time": 17.5167,
+   "Mp": 263000.0
+  },
+  {
+   "cap": "Black",
+   "kit": "PEO/PEG (lot peokitr1-08)",
+   "time": 18.8718,
+   "Mp": 118000.0
+  },
+  {
+   "cap": "Green",
+   "kit": "PEG (lot pegkitr1sa-07)",
+   "time": 20.8464,
+   "Mp": 44000.0
+  },
+  {
+   "cap": "Blue",
+   "kit": "PEO/PEG (lot peokitr1-08)",
+   "time": 20.9278,
+   "Mp": 44700.0
+  },
+  {
+   "cap": "Red",
+   "kit": "PEG (lot pegkitr1sa-07)",
+   "time": 22.169,
+   "Mp": 25300.0
+  },
+  {
+   "cap": "White",
+   "kit": "PEG (lot pegkitr1sa-07)",
+   "time": 22.7462,
+   "Mp": 18600.0
+  },
+  {
+   "cap": "Yellow",
+   "kit": "PEO/PEG (lot peokitr1-08)",
+   "time": 22.8476,
+   "Mp": 18600.0
+  },
+  {
+   "cap": "Green",
+   "kit": "PEG (lot pegkitr1sa-07)",
+   "time": 23.515,
+   "Mp": 11400.0
+  },
+  {
+   "cap": "Black",
+   "kit": "PEO/PEG (lot peokitr1-08)",
+   "time": 24.5794,
+   "Mp": 6690.0
+  },
+  {
+   "cap": "Red",
+   "kit": "PEG (lot pegkitr1sa-07)",
+   "time": 24.8719,
+   "Mp": 5800.0
+  },
+  {
+   "cap": "White",
+   "kit": "PEG (lot pegkitr1sa-07)",
+   "time": 25.4427,
+   "Mp": 4110.0
+  },
+  {
+   "cap": "Green",
+   "kit": "PEG (lot pegkitr1sa-07)",
+   "time": 25.6883,
+   "Mp": 3450.0
+  },
+  {
+   "cap": "Blue",
+   "kit": "PEO/PEG (lot peokitr1-08)",
+   "time": 26.5292,
+   "Mp": 1960.0
+  },
+  {
+   "cap": "Red",
+   "kit": "PEG (lot pegkitr1sa-07)",
+   "time": 26.9849,
+   "Mp": 1530.0
+  },
+  {
+   "cap": "White",
+   "kit": "PEG (lot pegkitr1sa-07)",
+   "time": 27.2568,
+   "Mp": 1030.0
+  },
+  {
+   "cap": "Black",
+   "kit": "PEO/PEG (lot peokitr1-08)",
+   "time": 27.6881,
+   "Mp": 628.0
+  },
+  {
+   "cap": "Green",
+   "kit": "PEG (lot pegkitr1sa-07)",
+   "time": 27.7264,
+   "Mp": 599.0
+  },
+  {
+   "cap": "Red",
+   "kit": "PEG (lot pegkitr1sa-07)",
+   "time": 28.428,
+   "Mp": 329.0
+  },
+  {
+   "cap": "White",
+   "kit": "PEG (lot pegkitr1sa-07)",
+   "time": 28.6451,
+   "Mp": 238.0
+  },
+  {
+   "cap": "Yellow",
+   "kit": "PEO/PEG (lot peokitr1-08)",
+   "time": 28.773,
+   "Mp": 232.0
+  }
+ ]
+}

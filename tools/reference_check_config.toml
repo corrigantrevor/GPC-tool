@@ -1,0 +1,7 @@
+# Settings that mimic the earlier JMP workflow: no shift, constant pre-peak baseline, peak = 1
+[processing]
+align = "none"
+window = [11.7369, 36.886]
+baseline = "constant"
+baseline_pre = [11.74, 14.0]
+peak_window = [15.0, 28.0]

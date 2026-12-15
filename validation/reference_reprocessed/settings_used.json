@@ -1,0 +1,44 @@
+{
+  "processing": {
+    "align": "none",
+    "marker_window": [
+      33.0,
+      37.5
+    ],
+    "marker_polarity": "negative",
+    "marker_target": 35.0,
+    "max_shift": 1.0,
+    "window": [
+      11.7369,
+      36.886
+    ],
+    "step": 0.008772,
+    "baseline": "constant",
+    "baseline_pre": [
+      11.74,
+      14.0
+    ],
+    "baseline_post": [
+      37.5,
+      40.0
+    ],
+    "normalize": "peak",
+    "peak_window": [
+      15.0,
+      28.0
+    ],
+    "mw_limits": [
+      16.0,
+      28.0
+    ],
+    "smooth_min": 0.0
+  },
+  "calibration": null,
+  "inputs": [
+    "/home/user/refruns/TJC3-086H.csv",
+    "/home/user/refruns/TJC3-094.csv",
+    "/home/user/refruns/TJC3-100.csv",
+    "/home/user/refruns/TJC3-102.csv",
+    "/home/user/refruns/TJP5-025.csv"
+  ]
+}

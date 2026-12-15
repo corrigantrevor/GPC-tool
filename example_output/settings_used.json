@@ -1,0 +1,41 @@
+{
+  "processing": {
+    "align": "marker",
+    "marker_window": [
+      33.0,
+      37.5
+    ],
+    "marker_polarity": "negative",
+    "marker_target": 35.0,
+    "max_shift": 1.0,
+    "window": [
+      10.0,
+      40.0
+    ],
+    "step": 0.008772,
+    "baseline": "linear",
+    "baseline_pre": [
+      11.5,
+      15.0
+    ],
+    "baseline_post": [
+      37.5,
+      40.0
+    ],
+    "normalize": "peak",
+    "peak_window": [
+      15.0,
+      28.0
+    ],
+    "mw_limits": [
+      16.0,
+      28.0
+    ],
+    "smooth_min": 0.0
+  },
+  "calibration": "peg_calibration_0p4mLmin.json",
+  "inputs": [
+    "example_data/TJC-137-Hari_export.csv",
+    "example_data/TJC-138-Hari_export.csv"
+  ]
+}

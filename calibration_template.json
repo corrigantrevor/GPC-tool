@@ -1,0 +1,11 @@
+{
+  "_comment": "TEMPLATE ONLY - replace with the PEG standards for this column. Times must be on the aligned axis (system peak at marker_time). Delete either the coefficients or the standards block.",
+  "type": "standards",
+  "name": "PEG standards, <column>, <solvent>, <flow rate>, <date>",
+  "marker_time": 35.0,
+  "order": 3,
+  "standards": [
+    {"time": 0.0, "Mp": 0},
+    {"time": 0.0, "Mp": 0}
+  ]
+}

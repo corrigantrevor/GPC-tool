@@ -1,0 +1,30 @@
+# gpc_tool settings. Every value shown is the default; delete lines you don't change.
+# Times are minutes. Run with:  python -m gpc_tool raw_folder -o out -c example_config.toml
+
+[processing]
+# Time standardization: shift each run so the negative system (solvent) peak lands at marker_target.
+align = "marker"              # "marker" or "none" (common time grid only, no shift)
+marker_window = [33.0, 37.5]  # where to look for the system peak
+marker_polarity = "negative"  # the system peak on this column is a dip
+marker_target = 35.0          # aligned time for that peak; keep equal to the calibration's marker_time
+max_shift = 1.0               # larger shifts are refused and flagged
+
+# Shared output grid
+window = [10.0, 40.0]
+step = 0.008772               # native ASTRA spacing
+
+# Baseline: straight line through the two flat regions below ("constant" = pre region only)
+baseline = "linear"
+baseline_pre = [11.5, 15.0]
+baseline_post = [37.5, 40.0]
+
+# Normalization: "peak" (max = 1, as on the slides), "area" (area = 1) or "none"
+normalize = "peak"
+peak_window = [15.0, 28.0]    # polymer peak search range (keeps the ~29.7 and ~35 min peaks out)
+mw_limits = [16.0, 28.0]      # Mn/Mw integration limits (PEG standards span 15.85-28.77 min)
+
+smooth_min = 0.0              # optional Savitzky-Golay smoothing width (min); 0 = off
+
+[plot]
+xlim = [15, 35]
+# title = "GPC profiles"
