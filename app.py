@@ -48,10 +48,31 @@ def save_uploads(files):
     return paths
 
 
+FIG_FORMATS = {   # label: (matplotlib format, extension, MIME type, raster?)
+    "PNG": ("png", "png", "image/png", True),
+    "TIFF (journals)": ("tiff", "tif", "image/tiff", True),
+    "SVG (editable)": ("svg", "svg", "image/svg+xml", False),
+    "PDF (vector)": ("pdf", "pdf", "application/pdf", False),
+}
+
+
 def fig_bytes(fig, fmt, dpi=300):
     buf = io.BytesIO()
-    fig.savefig(buf, format=fmt, dpi=dpi)
+    kw = {"pil_kwargs": {"compression": "tiff_lzw"}} if fmt == "tiff" else {}
+    fig.savefig(buf, format=fmt, dpi=dpi, **kw)
     return buf.getvalue()
+
+
+def figure_download(fig, stem, key, primary=True):
+    """Format and resolution pickers plus one download button for a figure."""
+    a, b = st.columns(2)
+    label = a.selectbox("Format", list(FIG_FORMATS), key=key + "_fmt")
+    fmt, ext, mime, raster = FIG_FORMATS[label]
+    dpi = b.selectbox("Resolution (dpi)", [300, 600], key=key + "_dpi", disabled=not raster,
+                      help="For PNG and TIFF. SVG and PDF are vector and scale to any size.")
+    st.download_button(f"Download {'figure' if primary else 'check plots'} ({fmt.upper()})",
+                       fig_bytes(fig, fmt, dpi if raster else 300), f"{stem}.{ext}", mime,
+                       type="primary" if primary else "secondary", key=key + "_btn")
 
 
 def pair(label, default, key, lo=0.0, hi=60.0, help=None):
@@ -179,29 +200,29 @@ qc_fig = plotting.qc(results, None, settings)
 left, right = st.columns([3, 2])
 with left:
     st.pyplot(fig, width="stretch")
-    c1, c2 = st.columns(2)
-    c1.download_button("Overlay (PNG, 300 dpi)", fig_bytes(fig, "png"), "gpc_overlay.png", "image/png")
-    c2.download_button("Overlay (SVG, editable)", fig_bytes(fig, "svg"), "gpc_overlay.svg", "image/svg+xml")
-
-    st.markdown("**Normalized curves for JMP, Excel or other plotting software**")
-    e1, e2 = st.columns(2)
-    layout = e1.radio("Layout", ["Wide: one column per run", "Long: stacked (JMP)"], key="csv_layout",
-                      help="Wide: a time column, then one column per run, headed with its legend name "
-                           "(Excel, Origin, Prism). Long: Run, Time, Normalized RI, one row per point "
-                           "(JMP Graph Builder: Time on X, Normalized RI on Y, Run as Overlay).")
-    span = e2.radio("Time range", ["Plot range", "Full processed range"], key="csv_range",
-                    help=f"Plot range: {xlim[0]:g}-{xlim[1]:g} min, as on the overlay. "
-                         f"Full: {settings.window[0]:g}-{settings.window[1]:g} min.")
-    extra = e2.checkbox("Add elution volume and PEG-equivalent log M", value=False, disabled=cal is None,
-                        key="csv_extra")
-    long_layout = layout.startswith("Long")
-    curves = curves_csv(results, "long" if long_layout else "wide",
-                        tuple(xlim) if span == "Plot range" else None, cal, extra)
-    st.download_button("Download normalized curves (CSV)", curves.to_csv(index=False).encode("utf-8-sig"),
-                       "gpc_normalized_curves_long.csv" if long_layout else "gpc_normalized_curves.csv",
-                       "text/csv", type="primary", key="csv_curves")
-    st.caption(f"{len(curves):,} rows x {curves.shape[1]} columns. Every run shares the same aligned time "
-               "points, so rows line up across runs.")
+    fcol, dcol = st.columns(2)
+    with fcol:
+        st.markdown("**Download the figure**")
+        figure_download(fig, "gpc_overlay", "fig")
+    with dcol:
+        st.markdown("**Download the normalized curves** (JMP, Excel, Origin, Prism)")
+        layout = st.radio("Layout", ["Wide: one column per run", "Long: stacked (JMP)"], key="csv_layout",
+                          help="Wide: a time column, then one column per run, headed with its legend name "
+                               "(Excel, Origin, Prism). Long: Run, Time, Normalized RI, one row per point "
+                               "(JMP Graph Builder: Time on X, Normalized RI on Y, Run as Overlay).")
+        span = st.radio("Time range", ["Plot range", "Full processed range"], key="csv_range", horizontal=True,
+                        help=f"Plot range: {xlim[0]:g}-{xlim[1]:g} min, as on the overlay. "
+                             f"Full: {settings.window[0]:g}-{settings.window[1]:g} min.")
+        extra = st.checkbox("Add elution volume and PEG-equivalent log M", value=False, disabled=cal is None,
+                            key="csv_extra")
+        long_layout = layout.startswith("Long")
+        curves = curves_csv(results, "long" if long_layout else "wide",
+                            tuple(xlim) if span == "Plot range" else None, cal, extra)
+        st.download_button("Download curves (CSV)", curves.to_csv(index=False).encode("utf-8-sig"),
+                           "gpc_normalized_curves_long.csv" if long_layout else "gpc_normalized_curves.csv",
+                           "text/csv", type="primary", key="csv_curves")
+        st.caption(f"{len(curves):,} rows x {curves.shape[1]} columns. Every run shares the same aligned time "
+                   "points, so rows line up across runs.")
 
 with right:
     summ = tables["summary"]
@@ -239,5 +260,6 @@ with st.expander("Check each run's baseline and alignment"):
     st.caption("Blue: raw trace after the shift. Orange dashes: fitted baseline. Green bands: flat regions used "
                "for the baseline. Dotted line: target time for the system peak.")
     st.pyplot(qc_fig, width="stretch")
+    figure_download(qc_fig, "gpc_check_plots", "qc", primary=False)
 plt.close(fig)
 plt.close(qc_fig)
