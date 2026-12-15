@@ -13,6 +13,7 @@ import pandas as pd
 from .io import read_runs, read_labels
 from .processing import Settings, process_batch
 from .calibration import Calibration
+from .report import build_tables
 from . import plotting
 
 
@@ -67,32 +68,19 @@ def main(argv=None):
                   f"RMS error {cal.rms_error_pct:.1f}% | valid {cal.t_range[0]:.2f}-{cal.t_range[1]:.2f} min"
                   if cal.n_standards else f"Calibration: {cal.name}")
 
-        summary, wide, long = [], {"time_aligned_min": results[0].time}, []
-        for r in results:
-            cols = {"time_aligned_min": r.time, "dRI_raw_RIU": r.raw, "baseline_RIU": r.baseline,
-                    "dRI_corrected_RIU": r.corrected, "RI_normalized": r.normalized}
-            row = dict(r.info)
-            if cal is not None:
-                if cal.flow_rate:
-                    cols["elution_volume_mL"] = r.time * cal.flow_rate
-                lm = cal.log_m(r.time)
-                if cal.t_range:   # blank outside the standards: a 4th-order fit turns over there
-                    lm = np.where((r.time >= cal.t_range[0]) & (r.time <= cal.t_range[1]), lm, np.nan)
-                cols["log10_M_PEG_equiv"] = lm
-                row.update(cal.averages(r.time, r.corrected, s.mw_limits))
-            pd.DataFrame(cols).to_csv(out / "runs" / f"{r.run.name}_clean.csv", index=False)
-            wide[r.run.name] = r.normalized
-            long.append(pd.DataFrame({"ID": r.run.name, "time_aligned_min": r.time,
-                                      "dRI_corrected_RIU": r.corrected, "RI_normalized": r.normalized}))
-            summary.append(row)
+        tables = build_tables(results, s, cal)
 
+    for name, df in tables["runs"].items():
+        df.to_csv(out / "runs" / f"{name}_clean.csv", index=False)
+    tables["wide"].to_csv(out / "gpc_normalized_wide.csv", index=False)
+    tables["long"].to_csv(out / "gpc_normalized_long.csv", index=False)
+    tables["summary"].to_csv(out / "gpc_summary.csv", index=False)
+    summary = tables["summary"]
 
-    pd.DataFrame(wide).to_csv(out / "gpc_normalized_wide.csv", index=False)
-    pd.concat(long).to_csv(out / "gpc_normalized_long.csv", index=False)
-    pd.DataFrame(summary).to_csv(out / "gpc_summary.csv", index=False)
-
-    colors = {v.get("label") or k: v.get("color") for k, v in read_labels(a.labels).items() if v.get("color")}
-    plotting.overlay(results, out / "gpc_overlay", xlim=xlim, colors=colors,
+    lab = read_labels(a.labels)
+    colors = {v.get("label") or k: v.get("color") for k, v in lab.items() if v.get("color")}
+    styles = {v.get("label") or k: v.get("linestyle") for k, v in lab.items() if v.get("linestyle")}
+    plotting.overlay(results, out / "gpc_overlay", xlim=xlim, colors=colors, styles=styles,
                      title=a.title or plot_cfg.get("title"))
     plotting.qc(results, out / "gpc_qc.png", s)
     with open(out / "settings_used.json", "w") as fh:
@@ -102,7 +90,7 @@ def main(argv=None):
     show = ["label", "time_shift_min", "peak_time_min", "signal_to_noise"]
     if cal is not None:
         show += ["Mn_g_mol", "Mw_g_mol", "Mp_g_mol", "dispersity"]
-    print(pd.DataFrame(summary)[show]
+    print(summary[show]
           .to_string(index=False, float_format=lambda x: f"{x:.3f}"))
     for w in caught:
         print(f"WARNING: {w.message}")

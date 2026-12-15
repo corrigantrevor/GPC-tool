@@ -36,7 +36,7 @@ class Settings:
     step: float = 0.008772                 # output grid spacing (min); native ASTRA step
     # baseline
     baseline: str = "linear"               # "linear" | "constant" | "none"
-    baseline_pre: tuple = (11.5, 15.0)
+    baseline_pre: tuple = (11.5, 14.0)
     baseline_post: tuple = (37.5, 40.0)
     # normalization
     normalize: str = "peak"                # "peak" | "area" | "none"

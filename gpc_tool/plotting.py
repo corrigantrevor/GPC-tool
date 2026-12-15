@@ -20,12 +20,13 @@ plt.rcParams.update({
 })
 
 
-def overlay(results, path_stem, xlim=(15, 35), colors=None, title=None,
+def overlay(results, path_stem, xlim=(15, 35), colors=None, title=None, styles=None,
             ylabel="Normalized RI signal", xlabel="Aligned elution time (min)"):
     fig, ax = plt.subplots(figsize=(10, 4.6))
     for i, r in enumerate(results):
         c = (colors or {}).get(r.run.name) or PALETTE[i % len(PALETTE)]
-        ax.plot(r.time, r.normalized, color=c, lw=2, label=r.run.name)
+        ls = (styles or {}).get(r.run.name) or "-"
+        ax.plot(r.time, r.normalized, color=c, lw=2, ls=ls, label=r.run.name)
     ax.set_xlim(*xlim)
     top = max(np.nanmax(r.normalized[(r.time >= xlim[0]) & (r.time <= xlim[1])]) for r in results)
     ax.set_ylim(min(-0.02, ax.get_ylim()[0]), max(1.1, top * 1.05))
@@ -39,6 +40,8 @@ def overlay(results, path_stem, xlim=(15, 35), colors=None, title=None,
         ax.set_title(title, loc="left")
     ax.legend(frameon=False, fontsize=11, loc="upper right")
     fig.tight_layout()
+    if path_stem is None:
+        return fig
     for ext in ("png", "svg"):
         fig.savefig(f"{path_stem}.{ext}", dpi=300)
     plt.close(fig)
@@ -67,5 +70,7 @@ def qc(results, path, settings):
     axes[0, 0].legend(frameon=False, fontsize=9, loc="upper right")
     axes[-1, 0].set_xlabel("Aligned elution time (min)")
     fig.tight_layout()
+    if path is None:
+        return fig
     fig.savefig(path, dpi=150)
     plt.close(fig)

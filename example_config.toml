@@ -15,7 +15,7 @@ step = 0.008772               # native ASTRA spacing
 
 # Baseline: straight line through the two flat regions below ("constant" = pre region only)
 baseline = "linear"
-baseline_pre = [11.5, 15.0]
+baseline_pre = [11.5, 14.0]
 baseline_post = [37.5, 40.0]
 
 # Normalization: "peak" (max = 1, as on the slides), "area" (area = 1) or "none"
