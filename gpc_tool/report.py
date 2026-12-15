@@ -32,3 +32,30 @@ def build_tables(results, settings, cal=None) -> dict:
         summary.append(row)
     return {"summary": pd.DataFrame(summary), "wide": pd.DataFrame(wide),
             "long": pd.concat(long, ignore_index=True), "runs": runs}
+
+
+def curves_csv(results, layout="wide", time_range=None, cal=None, extra=False, decimals=6) -> pd.DataFrame:
+    """Normalized curves ready for JMP, Excel, Origin or Prism.
+
+    wide: Time (min) column, then one column per run, headed with the run name.
+    long: Run, Time (min), Normalized RI (JMP "stacked" layout; use Run as the overlay/group column).
+    time_range: (start, end) in min to trim to, e.g. the plot axis. extra: add elution volume and
+    PEG-equivalent log M columns (needs a calibration).
+    """
+    t = results[0].time
+    keep = np.ones_like(t, bool) if time_range is None else (t >= time_range[0]) & (t <= time_range[1])
+    t = t[keep]
+    front = {"Time (min)": t}
+    if extra and cal is not None:
+        if cal.flow_rate:
+            front["Elution volume (mL)"] = t * cal.flow_rate
+        lm = cal.log_m(t)
+        if cal.t_range:
+            lm = np.where((t >= cal.t_range[0]) & (t <= cal.t_range[1]), lm, np.nan)
+        front["log M (PEG equiv)"] = lm
+    if layout == "long":
+        parts = [pd.DataFrame({"Run": r.run.name, **front, "Normalized RI": r.normalized[keep]}) for r in results]
+        df = pd.concat(parts, ignore_index=True)
+    else:
+        df = pd.DataFrame({**front, **{r.run.name: r.normalized[keep] for r in results}})
+    return df.round(decimals)

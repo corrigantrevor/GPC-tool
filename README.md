@@ -16,7 +16,10 @@ Inputs can be files or folders (every `.csv` in a folder is read).
 ## Web app
 
 The same tool as a page: upload raw exports, rename runs and pick colours and line styles, change any setting,
-and download the overlay (PNG or editable SVG), the summary and every cleaned CSV as one zip.
+and download the overlay (PNG or editable SVG), the summary and every cleaned CSV as one zip. A separate button
+downloads just the normalized curves as a CSV for JMP, Excel, Origin or Prism, either wide (a time column plus one
+column per run, headed with its legend name) or long (Run, Time, Normalized RI, the JMP stacked layout), over
+the plot range or the full processed range, optionally with elution volume and PEG-equivalent log M columns.
 
 ```bash
 streamlit run app.py

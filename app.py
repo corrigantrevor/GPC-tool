@@ -18,7 +18,7 @@ import streamlit as st
 
 from gpc_tool import Calibration, Settings, process_batch, read_run
 from gpc_tool import plotting
-from gpc_tool.report import build_tables
+from gpc_tool.report import build_tables, curves_csv
 
 HERE = Path(__file__).parent
 BUILT_IN_CAL = HERE / "peg_calibration_0p4mLmin.json"
@@ -183,6 +183,26 @@ with left:
     c1.download_button("Overlay (PNG, 300 dpi)", fig_bytes(fig, "png"), "gpc_overlay.png", "image/png")
     c2.download_button("Overlay (SVG, editable)", fig_bytes(fig, "svg"), "gpc_overlay.svg", "image/svg+xml")
 
+    st.markdown("**Normalized curves for JMP, Excel or other plotting software**")
+    e1, e2 = st.columns(2)
+    layout = e1.radio("Layout", ["Wide: one column per run", "Long: stacked (JMP)"], key="csv_layout",
+                      help="Wide: a time column, then one column per run, headed with its legend name "
+                           "(Excel, Origin, Prism). Long: Run, Time, Normalized RI, one row per point "
+                           "(JMP Graph Builder: Time on X, Normalized RI on Y, Run as Overlay).")
+    span = e2.radio("Time range", ["Plot range", "Full processed range"], key="csv_range",
+                    help=f"Plot range: {xlim[0]:g}-{xlim[1]:g} min, as on the overlay. "
+                         f"Full: {settings.window[0]:g}-{settings.window[1]:g} min.")
+    extra = e2.checkbox("Add elution volume and PEG-equivalent log M", value=False, disabled=cal is None,
+                        key="csv_extra")
+    long_layout = layout.startswith("Long")
+    curves = curves_csv(results, "long" if long_layout else "wide",
+                        tuple(xlim) if span == "Plot range" else None, cal, extra)
+    st.download_button("Download normalized curves (CSV)", curves.to_csv(index=False).encode("utf-8-sig"),
+                       "gpc_normalized_curves_long.csv" if long_layout else "gpc_normalized_curves.csv",
+                       "text/csv", type="primary", key="csv_curves")
+    st.caption(f"{len(curves):,} rows x {curves.shape[1]} columns. Every run shares the same aligned time "
+               "points, so rows line up across runs.")
+
 with right:
     summ = tables["summary"]
     show = {"label": "Run", "time_shift_min": "System peak moved (min)", "peak_time_min": "Peak (min)",
@@ -213,10 +233,7 @@ with right:
         z.writestr("settings_used.json", json.dumps(
             {"processing": settings.to_dict(), "calibration": cal.name if cal else None,
              "runs": names[["file", "label", "color", "line"]].to_dict("records")}, indent=2))
-    st.download_button("Download everything (zip)", buf.getvalue(), "gpc_results.zip", "application/zip",
-                       type="primary")
-    st.download_button("Normalized traces, one column per run (CSV)", tables["wide"].to_csv(index=False),
-                       "gpc_normalized_wide.csv", "text/csv")
+    st.download_button("Download everything (zip)", buf.getvalue(), "gpc_results.zip", "application/zip")
 
 with st.expander("Check each run's baseline and alignment"):
     st.caption("Blue: raw trace after the shift. Orange dashes: fitted baseline. Green bands: flat regions used "
