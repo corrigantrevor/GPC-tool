@@ -1,4 +1,9 @@
-"""Command line: python -m gpc_tool RAW_FILES_OR_FOLDERS -o OUTPUT_FOLDER [options]"""
+"""Command line: python -m gpc_tool RAW_FILES_OR_FOLDERS -o OUTPUT_FOLDER [options]
+
+Also works as a plain script (python gpc_tool/__main__.py ...), and if Streamlit
+runs this file (for example a Streamlit Cloud app whose main file was set to
+gpc_tool/__main__.py), it starts the web app in app.py instead.
+"""
 from __future__ import annotations
 
 import argparse
@@ -10,11 +15,33 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from .io import read_runs, read_labels
-from .processing import Settings, process_batch
-from .calibration import Calibration
-from .report import build_tables
-from . import plotting
+if __package__:
+    from .io import read_runs, read_labels
+    from .processing import Settings, process_batch
+    from .calibration import Calibration
+    from .report import build_tables
+    from . import plotting
+else:
+    # run as a script, not as `python -m gpc_tool`: put the repository root on the path
+    # (and drop this folder, whose io.py would shadow the standard library) and import absolutely
+    _HERE = Path(__file__).resolve().parent
+    _ROOT = _HERE.parent
+    sys.path[:] = [x for x in sys.path if Path(x or ".").resolve() != _HERE]
+    if str(_ROOT) not in sys.path:
+        sys.path.insert(0, str(_ROOT))
+    from gpc_tool.io import read_runs, read_labels
+    from gpc_tool.processing import Settings, process_batch
+    from gpc_tool.calibration import Calibration
+    from gpc_tool.report import build_tables
+    from gpc_tool import plotting
+
+
+def _under_streamlit() -> bool:
+    try:
+        from streamlit.runtime.scriptrunner import get_script_run_ctx
+    except Exception:  # noqa: BLE001  (streamlit not installed: plain command line)
+        return False
+    return get_script_run_ctx(suppress_warning=True) is not None
 
 
 def _load_config(path):
@@ -97,4 +124,8 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    main()
+    if _under_streamlit():
+        import runpy
+        runpy.run_path(str(Path(__file__).resolve().parent.parent / "app.py"), run_name="__main__")
+    else:
+        main()

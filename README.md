@@ -22,7 +22,8 @@ and download the overlay (PNG or editable SVG), the summary and every cleaned CS
 streamlit run app.py
 ```
 
-To host it on Streamlit Community Cloud, point a new app at this repository with `app.py` as the main file.
+To host it on Streamlit Community Cloud, point a new app at this repository with `app.py` as the main file
+(an app pointed at `gpc_tool/__main__.py` also works: that file starts the same web app when Streamlit runs it).
 The lab PEG/PEO calibration is built in; a different curve can be uploaded as a JSON file.
 
 ## What it does to each run
